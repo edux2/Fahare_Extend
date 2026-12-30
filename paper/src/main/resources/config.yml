@@ -1,0 +1,37 @@
+# Whether to keep the old worlds in the `fahare-backups` folder.
+# When disabled, worlds will be permanently deleted upon reset.
+backup: true
+
+# How many backups to keep. The oldest ones are deleted after each reset.
+# Set to 0 to keep them all, but keep an eye on your disk space.
+max-backups: 5
+
+# Whether resets should happen automatically upon the death of all players.
+# When disabled, you may instead run `/fahare reset` to manually reset the world.
+auto-reset: true
+
+# Whether to trigger a reset upon *any* death.
+# When disabled, automatic resets will trigger only when all online players are dead.
+# This setting is ignored if `auto-reset` is disabled.
+any-death: true
+
+# How many lives a player should have before they are considered dead.
+lives: 1
+
+# If the last survivor leaves and only dead players remain online, how long to wait for them before resetting.
+# Set to -1 to wait forever. It never happens while `any-death` is enabled.
+abandoned-run-seconds: 60
+
+# What everybody sees and hears when a player dies.
+death-effects:
+  # Strike the place with lightning. It is only visual, so it does not burn or hurt anything.
+  lightning: true
+  # Play thunder to every player, wherever they are.
+  sound: true
+  # Big text in the middle of the screen, and the smaller one below it, which only appears if the death ended the run.
+  # Colors and styles: https://docs.papermc.io/adventure/minimessage/format/
+  # Leave them empty ("") to hide them.
+  title: "<red>{player} ha muerto</red>"
+  subtitle: "<gray>Generando un mundo nuevo...</gray>"
+  # Seconds between the death that ends the run and the reset.
+  reset-delay-seconds: 5

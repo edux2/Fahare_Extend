@@ -4,10 +4,34 @@
 
 ### Added
 
+- Support for Paper 26.2, 26.3 and 26.4, as well as 1.21.11, in the same jar
+- Lightning, thunder and a title when a player dies, all of them configurable
+- `reset-delay-seconds` option to see what happened before the world is reset
+- `max-backups` option to limit how many old worlds are kept
+- `abandoned-run-seconds` option to reset the world when the last survivor leaves and does not come back
+- Resets interrupted by a server shutdown are finished on the next start
+- Spanish translation
 - Arabic translation by rinad.online on Discord
+
+### Changed
+
+- The Overworld, the Nether and the End now share the same seed
+- `any-death` is now enabled in new configuration files
+- Eliminated players stay where they died until the reset
+- Deaths are remembered after restarting the server
+- Text in `level-seed` is now supported
+- The project is split into a platform-independent `core` and a `paper` module
 
 ### Fixed
 
+- Worlds from other plugins are no longer reset
+- Players could be sent to a world that no longer existed after a reset
+- Players dying at the same time as another one could get stuck in the death screen
+- Players leaving during a reset could get stuck in limbo as spectators
+- Players riding an entity, or being ridden, could prevent the world from being reset
+- Game rules are now kept after a reset
+- Players could appear inside solid blocks and suffocate at the start of a run
+- The Nether and the End no longer change their names after a reset
 - Difficulty is now properly set on regenerated worlds
 
 ## [1.4.0] - 2026-05-31
@@ -102,7 +126,7 @@
 - Support for Paper 1.19.3+
 - English translation
 
-[unreleased]: https://github.com/qixils/fahare/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/edux2/Fahare_Extend/compare/v1.4.0...HEAD
 [1.4.0]: https://github.com/qixils/fahare/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/qixils/fahare/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/qixils/fahare/compare/v1.2.1...v1.3.0

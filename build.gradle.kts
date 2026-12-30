@@ -1,75 +1,19 @@
-plugins {
-    java
-    id("xyz.jpenilla.run-paper") version "3.0.2"
-//    id("com.gradleup.shadow") version "9.3.1"
-}
+subprojects {
+    apply(plugin = "java-library")
 
-group = "dev.qixils"
-version = "1.4.1-SNAPSHOT"
-
-val mcVersion = "26.1.2"
-val targetJavaVersion = 25
-
-repositories {
-    mavenCentral()
-    maven {
-        name = "papermc"
-        url = uri("https://repo.papermc.io/repository/maven-public/")
-    }
-    maven {
-        name = "sonatype"
-        url = uri("https://oss.sonatype.org/content/groups/public/")
-    }
-}
-
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:$mcVersion.build.+")
-}
-
-java {
-    val javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
-
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(targetJavaVersion))
-    }
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible) {
-        options.release.set(targetJavaVersion)
-    }
-}
-
-tasks {
-    runServer {
-        minecraftVersion(mcVersion)
+    extensions.configure<JavaPluginExtension> {
+        // Needed to read the API of 26.1 and newer. The resulting classes run on Java 21, see below
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
     }
 
-    /*
-    build {
-        dependsOn(shadowJar)
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+        options.release = 21
+        options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-classfile", "-Werror"))
     }
-     */
-}
 
-tasks.processResources {
-    val props = mapOf("version" to version)
-    inputs.properties(props)
-    filteringCharset = "UTF-8"
-
-    filesMatching("plugin.yml") {
-        expand(props)
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
     }
 }
-
-/*
-tasks.shadowJar {
-    minimize()
-
-    dependencies {
-        exclude(dependency("net.kyori:.*"))
-    }
-}
- */
