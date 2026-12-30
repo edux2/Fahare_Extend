@@ -26,7 +26,6 @@
 
 - Worlds from other plugins are no longer reset
 - Players could be sent to a world that no longer existed after a reset
-- Players dying at the same time as another one could get stuck in the death screen
 - Players leaving during a reset could get stuck in limbo as spectators
 - Players riding an entity, or being ridden, could prevent the world from being reset
 - Game rules are now kept after a reset
