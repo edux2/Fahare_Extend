@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.OptionalLong;
 import java.util.Properties;
 
@@ -33,18 +32,6 @@ public record ServerProperties(OptionalLong seed, @Nullable Difficulty difficult
         if (seed.isPresent()) logger.info(translatable("fhr.log.info.found-seed", text(seed.getAsLong())));
         else logger.info(translatable("fhr.log.info.missing-seed"));
 
-        return new ServerProperties(seed, difficulty(properties.getProperty("difficulty", ""), logger));
-    }
-
-    private static @Nullable Difficulty difficulty(String name, ComponentLogger logger) {
-        if (name.isBlank()) return null;
-        try {
-            Difficulty difficulty = Difficulty.valueOf(name.trim().toUpperCase(Locale.ROOT));
-            logger.info(translatable("fhr.log.info.difficulty", text(difficulty.name())));
-            return difficulty;
-        } catch (IllegalArgumentException e) {
-            logger.warn(translatable("fhr.log.error.difficulty", text(name)));
-            return null;
-        }
+        return new ServerProperties(seed, Difficulties.read(properties.getProperty("difficulty", ""), "server.properties", logger));
     }
 }

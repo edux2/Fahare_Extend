@@ -29,13 +29,16 @@ public final class DeathListener implements Listener {
     private final RunManager manager;
     private final PaperScheduler scheduler;
     private final PaperWorlds worlds;
+    private final PaperPlayers players;
     private final DeathEffects effects;
     private final Map<UUID, Location> deathLocations = new HashMap<>();
 
-    public DeathListener(RunManager manager, PaperScheduler scheduler, PaperWorlds worlds, DeathEffects effects) {
+    public DeathListener(RunManager manager, PaperScheduler scheduler, PaperWorlds worlds, PaperPlayers players,
+                         DeathEffects effects) {
         this.manager = manager;
         this.scheduler = scheduler;
         this.worlds = worlds;
+        this.players = players;
         this.effects = effects;
     }
 
@@ -44,6 +47,11 @@ public final class DeathListener implements Listener {
         Player player = event.getEntity();
         DeathOutcome outcome = manager.recordDeath(player.getUniqueId());
         if (outcome == DeathOutcome.IGNORED) return;
+        if (manager.phase() == Phase.ENDING && manager.keepsBackups() && players.saveFallen(player)) {
+            // Their things are in the backup now. If they were also on the ground, restoring it would duplicate them
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+        }
 
         Location location = visible(player.getLocation());
         boolean endedRun = outcome == DeathOutcome.ENDED_RUN;

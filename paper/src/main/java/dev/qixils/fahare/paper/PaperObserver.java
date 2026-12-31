@@ -33,6 +33,12 @@ public final class PaperObserver implements RunObserver {
     }
 
     @Override
+    public void restoreStarted(int runId, String backup) {
+        logger.info(translatable("fhr.log.restore", text(String.valueOf(runId)), text(backup)));
+        Bukkit.getServer().sendMessage(translatable("fhr.chat.restoring", text(backup)));
+    }
+
+    @Override
     public void folderDiscarded(Path folder, Path backup) {
         String key = backup == null ? "fhr.log.info.delete" : "fhr.log.info.backup";
         logger.info(translatable(key, text(folder.toString())));

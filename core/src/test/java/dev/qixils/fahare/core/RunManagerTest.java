@@ -46,7 +46,8 @@ class RunManagerTest {
             RunStateStore store = new RunStateStore(directory.resolve("data"));
             Backups backups = new Backups(directory.resolve("backups"), Clock.systemUTC());
             SeedSource seeds = new SeedSource(OptionalLong.empty(), () -> nextSeed++);
-            return new RunManager(settings, store.load(), store, seeds, backups, server, server, server, server, Runnable::run);
+            return new RunManager(settings, store.load(), store, seeds, backups,
+                    new PlayerArchive(directory.resolve("data"), backups), server, server, server, server, Runnable::run);
         } catch (IOException e) {
             throw new AssertionError(e);
         }

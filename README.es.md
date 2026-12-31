@@ -15,8 +15,8 @@ Es una ampliación de [Fahare](https://github.com/qixils/Fahare) (**Fa**st **Ha*
 2. A los 5 segundos se generan un Overworld, un Nether y un End nuevos, los tres con la misma semilla aleatoria.
 3. Todos vuelven a empezar de cero: sin inventario, cofre de ender, experiencia ni logros.
 
-También guarda copias de los mundos anteriores, permite jugar con varias vidas y recuerda el estado de la partida si se
-apaga el servidor.
+También guarda copias de las partidas anteriores, a las que puedes volver, permite jugar con varias vidas y recuerda el
+estado de la partida si se apaga el servidor.
 
 ## Compatibilidad
 
@@ -49,11 +49,12 @@ Está en `plugins/Fahare/config.yml`. Los cambios se aplican al reiniciar el ser
 
 | Opción                              | Por defecto                   | Para qué sirve                                                                                          |
 |-------------------------------------|-------------------------------|---------------------------------------------------------------------------------------------------------|
-| `backup`                            | `true`                        | Guarda los mundos anteriores en `fahare-backups`. Si se desactiva, se borran para siempre.              |
+| `backup`                            | `true`                        | Guarda los mundos y los jugadores en `fahare-backups`. Si se desactiva, se borran para siempre.         |
 | `max-backups`                       | `5`                           | Cuántas copias conservar. Las más antiguas se borran. Con `0`, o si falta la opción, se guardan todas. |
 | `auto-reset`                        | `true`                        | Reinicia la partida automáticamente. Si se desactiva, solo se reinicia con `/fahare reset`.             |
 | `any-death`                         | `true`                        | Basta con que muera un jugador. Si se desactiva, tienen que morir todos los conectados.                 |
 | `lives`                             | `1`                           | Vidas de cada jugador. Con más de una no se muestran los corazones de hardcore.                         |
+| `difficulty`                        | `""`                          | `peaceful`, `easy`, `normal` o `hard`. Vacía, se usa la de `server.properties`.                         |
 | `abandoned-run-seconds`             | `60`                          | Si el último vivo se desconecta, cuánto esperarlo antes de reiniciar. Con `-1` se espera siempre.       |
 | `death-effects.lightning`           | `true`                        | Rayo en el lugar de la muerte. Es solo visual.                                                          |
 | `death-effects.sound`               | `true`                        | Trueno para todos los jugadores.                                                                        |
@@ -63,14 +64,32 @@ Está en `plugins/Fahare/config.yml`. Los cambios se aplican al reiniciar el ser
 
 ## Comandos
 
-| Comando         | Permiso                               | Qué hace                         |
-|-----------------|---------------------------------------|----------------------------------|
-| `/fahare reset` | `fahare.reset` (operadores por defecto) | Empieza una partida nueva ahora. |
+| Comando                   | Permiso          | Qué hace                                        |
+|---------------------------|------------------|-------------------------------------------------|
+| `/fahare reset`           | `fahare.reset`   | Empieza una partida nueva ahora.                |
+| `/fahare restore <copia>` | `fahare.restore` | Vuelve a una partida anterior. Mira más abajo. |
+
+Por defecto, los dos son solo para operadores.
+
+## Restaurar una partida
+
+Si una partida acabó por culpa de un bug, puedes volver a ella con `/fahare restore 2026-12-31-1`. Las copias se llaman
+como su fecha más un número, y el comando sugiere las que existen.
+
+- Los tres mundos vuelven tal como estaban al reiniciarse.
+- Los jugadores recuperan inventario, cofre de ender, experiencia, efectos y logros, y siguen donde estaban.
+- Los eliminados recuperan una vida, con lo que llevaban al morir, en su cama o en el punto de aparición.
+- La partida que estabas jugando pasa a tener su propia copia, y la restaurada se gasta. Si `backup` está desactivado,
+  la partida que estabas jugando se borra.
+- Quien no esté conectado recibe sus cosas al entrar.
+
+Las copias hechas antes de la versión 2.1.0 solo recuperan los mundos. Una copia puede no servir en otra versión de
+Minecraft.
 
 ## Limitaciones conocidas
 
 - El servidor se congela unos segundos mientras genera los mundos. Cuanto más lento sea, más tarda.
-- En la 1.21.11, los corazones de hardcore no aparecen la primera vez que entra un jugador, pero sí las siguientes.
+- Las estadísticas y las recetas desbloqueadas no se reinician, así que tampoco están en las copias.
 
 ## Desarrollo
 

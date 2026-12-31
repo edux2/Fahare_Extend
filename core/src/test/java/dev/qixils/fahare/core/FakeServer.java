@@ -117,6 +117,11 @@ final class FakeServer implements TaskScheduler, RunWorlds, RunPlayers, RunObser
     }
 
     @Override
+    public void restoreStarted(int runId, String backup) {
+        log.add("restoring " + runId);
+    }
+
+    @Override
     public void folderDiscarded(Path folder, Path backup) {
         log.add((backup == null ? "delete " : "backup ") + folder.getFileName());
     }

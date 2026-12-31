@@ -47,6 +47,7 @@ public final class PaperWorlds implements RunWorlds {
     private final Map<Dimension, NamespacedKey> keys = new EnumMap<>(Dimension.class);
     private final Map<Dimension, Path> folders = new EnumMap<>(Dimension.class);
     private final Map<Dimension, Template> templates = new EnumMap<>(Dimension.class);
+    private volatile @Nullable Location spawnForLogin;
 
     public PaperWorlds(Plugin plugin, Settings settings, @Nullable Difficulty forcedDifficulty) {
         this.plugin = plugin;
@@ -68,11 +69,13 @@ public final class PaperWorlds implements RunWorlds {
     public long loadOverworld(OptionalLong seed) {
         World real = realOverworld();
 
-        new WorldCreator(limboKey)
+        World limbo = new WorldCreator(limboKey)
                 .type(WorldType.FLAT)
                 .generateStructures(false)
                 .generatorSettings("{\"biome\":\"minecraft:the_end\",\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}]}")
                 .createWorld();
+        // It is the first world of whoever connects during a reset, which decides if they see hardcore hearts
+        if (limbo != null) applyRules(limbo);
 
         // The first run uses the seed the server gave to its own Nether and End
         templates.put(Dimension.OVERWORLD, Template.of(new WorldCreator(keys.get(Dimension.OVERWORLD)), real));
@@ -127,6 +130,12 @@ public final class PaperWorlds implements RunWorlds {
         return overworld == null ? null : overworld.getSpawnLocation().add(0.5, 0, 0.5);
     }
 
+    /** The same as {@link #spawn()}, but safe to use while players are still connecting, outside the main thread. */
+    public @Nullable Location spawnForLogin() {
+        Location spawn = spawnForLogin;
+        return spawn == null ? null : spawn.clone();
+    }
+
     public String name(Dimension dimension) {
         return keys.get(dimension).asString();
     }
@@ -153,6 +162,7 @@ public final class PaperWorlds implements RunWorlds {
         World world = world(dimension);
         if (world == null) return true;
         templates.put(dimension, Template.of(creatorFor(world), world));
+        if (dimension == Dimension.OVERWORLD) spawnForLogin = null;
         return Bukkit.unloadWorld(world, save);
     }
 
@@ -170,7 +180,10 @@ public final class PaperWorlds implements RunWorlds {
             if (dimension == Dimension.OVERWORLD) SafeSpawn.apply(world);
         }
         data.set(preparedKey, PersistentDataType.BOOLEAN, true);
-        if (dimension == Dimension.OVERWORLD) Bukkit.getServer().setRespawnWorld(world);
+        if (dimension == Dimension.OVERWORLD) {
+            Bukkit.getServer().setRespawnWorld(world);
+            spawnForLogin = spawn();
+        }
     }
 
     /**

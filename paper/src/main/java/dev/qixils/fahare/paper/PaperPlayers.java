@@ -1,6 +1,9 @@
 package dev.qixils.fahare.paper;
 
+import dev.qixils.fahare.core.PlayerArchive;
+import dev.qixils.fahare.core.RunState;
 import dev.qixils.fahare.core.port.RunPlayers;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -13,23 +16,40 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.translatable;
 
 /** The players of a Paper server. */
 public final class PaperPlayers implements RunPlayers {
 
+    private final ComponentLogger logger;
     private final PaperWorlds worlds;
-    private final IntSupplier currentRun;
+    private final PlayerArchive archive;
+    private final PendingLogins logins;
+    private final Supplier<RunState> run;
     private final NamespacedKey lastRunKey;
+    private boolean restoring;
 
-    public PaperPlayers(Plugin plugin, PaperWorlds worlds, IntSupplier currentRun) {
+    /** @param run the current state of the run */
+    public PaperPlayers(Plugin plugin, PaperWorlds worlds, PlayerArchive archive, PendingLogins logins,
+                        Supplier<RunState> run) {
+        this.logger = plugin.getComponentLogger();
         this.worlds = worlds;
-        this.currentRun = currentRun;
+        this.archive = archive;
+        this.logins = logins;
+        this.run = run;
         // Same name as in older versions, so players keep their mark after updating
         this.lastRunKey = new NamespacedKey(plugin, "last_reset_id");
     }
@@ -41,13 +61,14 @@ public final class PaperPlayers implements RunPlayers {
 
     @Override
     public void park() {
+        logins.turnAway();
         for (Player player : Bukkit.getOnlinePlayers()) park(player);
     }
 
     public void park(Player player) {
         // Someone looking at the death screen cannot be teleported
         if (player.isDead()) player.spigot().respawn();
-        if (missedReset(player)) wipe(player);
+        joinRun(player, true);
         if (player.getGameMode() != GameMode.SPECTATOR) player.setGameMode(GameMode.SPECTATOR);
         if (!worlds.isLimbo(player.getWorld())) {
             detach(player);
@@ -61,18 +82,84 @@ public final class PaperPlayers implements RunPlayers {
     }
 
     public void release(Player player) {
-        Location spawn = worlds.spawn();
+        Location destination = worlds.spawn();
         // Already reported. Limbo is safer than an overworld that will never be reset
-        if (spawn == null) return;
+        if (destination == null) return;
         if (player.isDead()) player.spigot().respawn();
         detach(player);
         player.setGameMode(GameMode.SURVIVAL);
-        player.teleport(spawn);
+        PlayerSnapshot restored = giveBack(player);
+        if (restored != null) {
+            Location location = restored.location();
+            if (location == null) location = player.getRespawnLocation(true);
+            if (location != null) destination = location;
+        }
+        player.teleport(destination);
     }
 
-    /** Whether the player still carries the progress of a previous run. */
-    public boolean missedReset(Player player) {
-        return player.getPersistentDataContainer().getOrDefault(lastRunKey, PersistentDataType.INTEGER, 0) < currentRun.getAsInt();
+    /**
+     * Makes a player part of the current run. If the last one they were in is over, they lose the progress they made
+     * in it, which is saved in its backup.
+     *
+     * @param inLastRun whether they are still in the worlds of that last run. When they missed a reset while offline,
+     *                  the server has already put them somewhere in the new ones
+     * @return whether they start from scratch and have to be moved
+     */
+    public boolean joinRun(Player player, boolean inLastRun) {
+        RunState current = run.get();
+        int last = player.getPersistentDataContainer().getOrDefault(lastRunKey, PersistentDataType.INTEGER, 0);
+        if (last >= current.runId()) return false;
+        boolean over = !current.includes(last);
+        if (over) {
+            try {
+                Optional<Path> slot = archive.slot(last, player.getUniqueId());
+                if (slot.isPresent()) PlayerSnapshot.of(player, inLastRun).save(slot.get());
+            } catch (IOException | RuntimeException e) {
+                logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
+            }
+            wipe(player);
+        }
+        player.getPersistentDataContainer().set(lastRunKey, PersistentDataType.INTEGER, current.runId());
+        return over;
+    }
+
+    /**
+     * Saves someone who is dying as they were before losing their things.
+     *
+     * @return whether they are safe
+     */
+    public boolean saveFallen(Player player) {
+        try {
+            PlayerSnapshot.of(player, true).save(archive.fallen(player.getUniqueId()));
+            return true;
+        } catch (IOException | RuntimeException e) {
+            logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
+            return false;
+        }
+    }
+
+    private @Nullable PlayerSnapshot giveBack(Player player) {
+        Optional<Path> file = archive.restored(player.getUniqueId());
+        if (file.isEmpty()) return null;
+        restoring = true;
+        try {
+            PlayerSnapshot snapshot = PlayerSnapshot.load(file.get());
+            wipe(player);
+            snapshot.giveTo(player);
+            // If anything fails before this, the file stays there and can be recovered
+            Files.delete(file.get());
+            return snapshot;
+        } catch (IOException | RuntimeException e) {
+            logger.error(translatable("fhr.log.error.load-player", text(player.getName())), e);
+            return null;
+        } finally {
+            restoring = false;
+        }
+    }
+
+    /** Whether the advancements being completed right now are old ones. */
+    public boolean isRestoring() {
+        return restoring;
     }
 
     /** Players cannot be moved to another world while riding, being ridden, sleeping or watching through someone. */
@@ -84,7 +171,7 @@ public final class PaperPlayers implements RunPlayers {
     }
 
     /** Leaves the player as if they had just joined for the first time. */
-    public void wipe(Player player) {
+    private static void wipe(Player player) {
         player.closeInventory();
         player.clearActiveItem();
         player.setItemOnCursor(ItemStack.empty());
@@ -110,8 +197,6 @@ public final class PaperPlayers implements RunPlayers {
         player.setRespawnLocation(null, true);
         player.setLastDeathLocation(null);
         revokeAdvancements(player);
-
-        player.getPersistentDataContainer().set(lastRunKey, PersistentDataType.INTEGER, currentRun.getAsInt());
     }
 
     private static void revokeAdvancements(Player player) {

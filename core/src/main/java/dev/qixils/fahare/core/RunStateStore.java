@@ -9,16 +9,23 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Keeps the {@link RunState} in a small properties file. */
+/** Keeps a {@link RunState} in a small properties file. */
 public final class RunStateStore {
 
     private static final String RUN_ID = "run-id";
     private static final String SEED = "seed";
     private static final String RESET_PENDING = "reset-pending";
+    private static final String CONTINUES = "continues";
+    private static final String IN_TRANSITION = "transition";
+    private static final String TRANSITION_TARGET = "transition.target";
+    private static final String TRANSITION_SOURCE = "transition.source";
     private static final String DEATHS_PREFIX = "deaths.";
 
     private final Path file;
@@ -28,6 +35,10 @@ public final class RunStateStore {
         this.file = directory.resolve("state.properties");
         // Written by Fahare 1.4 and earlier: just the number of the last reset
         this.legacyFile = directory.resolve("current-reset-id.txt");
+    }
+
+    public boolean exists() {
+        return Files.exists(file);
     }
 
     /**
@@ -64,7 +75,16 @@ public final class RunStateStore {
                 Integer.parseInt(properties.getProperty(RUN_ID, "0")),
                 seed == null ? OptionalLong.empty() : OptionalLong.of(Long.parseLong(seed)),
                 Boolean.parseBoolean(properties.getProperty(RESET_PENDING)),
-                deaths
+                deaths,
+                Stream.of(properties.getProperty(CONTINUES, "").split(","))
+                        .filter(id -> !id.isBlank())
+                        .map(id -> Integer.valueOf(id.trim()))
+                        .collect(Collectors.toSet()),
+                Boolean.parseBoolean(properties.getProperty(IN_TRANSITION))
+                        ? Optional.of(new RunState.Transition(
+                                Optional.ofNullable(properties.getProperty(TRANSITION_TARGET)),
+                                Optional.ofNullable(properties.getProperty(TRANSITION_SOURCE))))
+                        : Optional.empty()
         );
     }
 
@@ -76,6 +96,14 @@ public final class RunStateStore {
         properties.setProperty(RESET_PENDING, Boolean.toString(state.resetPending()));
         state.deaths().forEach((player, deaths) ->
                 properties.setProperty(DEATHS_PREFIX + player, Integer.toString(deaths)));
+        if (!state.continues().isEmpty()) {
+            properties.setProperty(CONTINUES, state.continues().stream().map(String::valueOf).collect(Collectors.joining(",")));
+        }
+        state.transition().ifPresent(transition -> {
+            properties.setProperty(IN_TRANSITION, "true");
+            transition.target().ifPresent(name -> properties.setProperty(TRANSITION_TARGET, name));
+            transition.source().ifPresent(name -> properties.setProperty(TRANSITION_SOURCE, name));
+        });
 
         Files.createDirectories(file.getParent());
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");

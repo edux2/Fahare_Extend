@@ -1,4 +1,5 @@
-# Whether to keep the old worlds in the `fahare-backups` folder.
+# Whether to keep the old worlds and the progress of players in the `fahare-backups` folder.
+# You can go back to one of them with `/fahare restore <backup>`.
 # When disabled, worlds will be permanently deleted upon reset.
 backup: true
 
@@ -17,6 +18,10 @@ any-death: true
 
 # How many lives a player should have before they are considered dead.
 lives: 1
+
+# Difficulty of the worlds: peaceful, easy, normal or hard.
+# Leave it empty ("") to use the one in `server.properties`.
+difficulty: ""
 
 # If the last survivor leaves and only dead players remain online, how long to wait for them before resetting.
 # Set to -1 to wait forever. It never happens while `any-death` is enabled.

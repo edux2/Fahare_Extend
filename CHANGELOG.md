@@ -1,5 +1,24 @@
 # Changelog
 
+## [unreleased] - XXXX-XX-XX
+
+### Added
+
+- Backups now include the progress of players: inventory, ender chest, experience, effects, advancements and location
+- `/fahare restore <backup>` command to go back to a past run, with its worlds and its players
+- `difficulty` option to choose the difficulty of the worlds without changing `server.properties`
+
+### Changed
+
+- When a death ends the run, the things of the dead player go to the backup instead of being dropped.
+  They are still dropped if backups are disabled
+
+### Fixed
+
+- Hardcore hearts are now shown the first time a player joins on 1.21.11
+- Players who connected right when a reset was starting could be left waiting forever
+- If the worlds cannot be reset, players no longer lose their progress
+
 ## [2.0.1] - 2026-12-31
 
 ### Changed
@@ -132,6 +151,7 @@
 - Support for Paper 1.19.3+
 - English translation
 
+[unreleased]: https://github.com/edux2/Fahare_Extend/compare/v2.0.1...HEAD
 [2.0.1]: https://github.com/edux2/Fahare_Extend/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/edux2/Fahare_Extend/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/qixils/fahare/compare/v1.3.1...v1.4.0

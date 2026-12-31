@@ -15,8 +15,8 @@ It is an extended version of [Fahare](https://github.com/qixils/Fahare) (**Fa**s
 2. After 5 seconds, a new Overworld, Nether and End are generated, all three from the same random seed.
 3. Everybody starts from scratch: no inventory, ender chest, experience or advancements.
 
-It also keeps backups of past worlds, lets you play with several lives and remembers the state of the run if the server
-shuts down.
+It also keeps backups of past runs that you can go back to, lets you play with several lives and remembers the state of
+the run if the server shuts down.
 
 ## Compatibility
 
@@ -50,11 +50,12 @@ It is in `plugins/Fahare/config.yml`. Changes take effect after restarting the s
 
 | Setting                             | Default | Description                                                                                                     |
 |-------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------|
-| `backup`                            | `true`  | Keeps past worlds in `fahare-backups`. When disabled, they are permanently deleted.                             |
+| `backup`                            | `true`  | Keeps past worlds and players in `fahare-backups`. When disabled, they are permanently deleted.                 |
 | `max-backups`                       | `5`     | How many backups to keep. The oldest are deleted. With `0`, or if the setting is missing, all of them are kept. |
 | `auto-reset`                        | `true`  | Resets automatically. When disabled, only `/fahare reset` does it.                                              |
 | `any-death`                         | `true`  | A single death is enough. When disabled, every online player has to die.                                        |
 | `lives`                             | `1`     | Lives of each player. Hardcore hearts are not shown with more than one.                                         |
+| `difficulty`                        | `""`    | `peaceful`, `easy`, `normal` or `hard`. When empty, the one in `server.properties` is used.                     |
 | `abandoned-run-seconds`             | `60`    | If the last survivor leaves, how long to wait for them before resetting. `-1` waits forever.                    |
 | `death-effects.lightning`           | `true`  | Lightning where the player died. It is only visual.                                                             |
 | `death-effects.sound`               | `true`  | Thunder for every player.                                                                                       |
@@ -64,14 +65,31 @@ It is in `plugins/Fahare/config.yml`. Changes take effect after restarting the s
 
 ## Commands
 
-| Command         | Permission                             | Description           |
-|-----------------|----------------------------------------|-----------------------|
-| `/fahare reset` | `fahare.reset` (operators by default)  | Starts a new run now. |
+| Command                    | Permission       | Description                         |
+|----------------------------|------------------|-------------------------------------|
+| `/fahare reset`            | `fahare.reset`   | Starts a new run now.               |
+| `/fahare restore <backup>` | `fahare.restore` | Goes back to a past run. See below. |
+
+By default, both are for operators only.
+
+## Restoring a run
+
+If a run ended because of a bug, you can go back to it with `/fahare restore 2026-12-31-1`. Backups are named after their
+date and a number, and the command suggests the ones that exist.
+
+- The three worlds come back as they were at the time of the reset.
+- Players recover their inventory, ender chest, experience, effects and advancements, and continue where they were.
+- Eliminated players get one life back, with the things they had when they died, in their bed or at the spawn point.
+- The run you were playing gets its own backup, and the restored one is used up. If `backup` is disabled, the run you
+  were playing is deleted.
+- Players who are offline get their things when they join.
+
+Backups made before version 2.1.0 only bring the worlds back. A backup may not work on another version of Minecraft.
 
 ## Known limitations
 
 - The server freezes for a few seconds while it generates the worlds. The slower the server, the longer it takes.
-- On 1.21.11, hardcore hearts do not appear the first time a player joins, but they do from then on.
+- Statistics and unlocked recipes are not reset, so they are not part of backups either.
 
 ## Development
 

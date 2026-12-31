@@ -7,6 +7,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -34,20 +35,18 @@ public final class JoinListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
-        boolean missedReset = players.missedReset(player);
-        if (missedReset) {
+        boolean startsFromScratch = players.joinRun(player, false);
+        if (startsFromScratch) {
             // The server is about to put them back on the vehicle they were riding in the previous run
             forbiddenToMount.add(id);
             scheduler.runLater(1, () -> forbiddenToMount.remove(id));
         }
 
-        if (manager.phase() == Phase.REGENERATING) {
+        // Those in limbo connected during a reset, or left in the middle of one
+        boolean inLimbo = worlds.isLimbo(player.getWorld());
+        if (manager.phase() == Phase.REGENERATING || (manager.phase() == Phase.ENDING && inLimbo)) {
             players.park(player);
-        } else if (missedReset) {
-            players.wipe(player);
-            players.release(player);
-        } else if (worlds.isLimbo(player.getWorld())) {
-            // Left in the middle of a reset
+        } else if (startsFromScratch || inLimbo) {
             players.release(player);
         }
         scheduler.runLater(1, manager::onlinePlayersChanged);
@@ -57,6 +56,12 @@ public final class JoinListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         // The player still counts as online during the event
         scheduler.runLater(1, manager::onlinePlayersChanged);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onAdvancement(PlayerAdvancementDoneEvent event) {
+        // Everybody was already told when it happened
+        if (players.isRestoring()) event.message(null);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
