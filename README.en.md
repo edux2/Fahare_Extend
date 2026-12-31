@@ -26,9 +26,8 @@ Leave `level-seed` empty in `server.properties` to get a different world each ti
 
 ## Installation
 
-Download the jar from the *Artifacts* of the latest run in
-[Actions](https://github.com/edux2/Fahare_Extend/actions/workflows/build.yml?query=branch%3Amain), which requires being
-signed in to GitHub, and put it in the `plugins` folder. Remove the original Fahare if you had it.
+Download `Fahare-2.0.0.jar` from the [latest release](https://github.com/edux2/Fahare_Extend/releases/latest) and put it
+in the `plugins` folder. Remove any other version of Fahare.
 
 ## Configuration
 

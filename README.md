@@ -35,10 +35,8 @@ El mismo `.jar` sirve para todas. Los jugadores no tienen que instalar nada. No 
 > Úsalo en un servidor nuevo. La partida se juega en un Overworld propio del plugin, así que el que ya tuvieras deja de
 > usarse, y el Nether y el End del servidor se sustituyen en el primer reinicio de la partida.
 
-1. Descarga el `.jar`: entra en [Actions](https://github.com/edux2/Fahare_Extend/actions/workflows/build.yml?query=branch%3Amain),
-   abre la ejecución más reciente y baja **Fahare** en el apartado *Artifacts*. Hace falta haber iniciado sesión en
-   GitHub, y el `.jar` viene dentro de un `.zip`.
-2. Cópialo en la carpeta `plugins` del servidor. Si tenías el Fahare original, bórralo.
+1. Descarga `Fahare-2.0.0.jar` de la [última versión](https://github.com/edux2/Fahare_Extend/releases/latest).
+2. Cópialo en la carpeta `plugins` del servidor. Si tenías otra versión de Fahare, bórrala.
 3. En `server.properties`, pon `difficulty=hard` para tener corazones de hardcore y deja `level-seed` vacío para que cada
    mundo sea distinto.
 4. Arranca el servidor.
