@@ -10,10 +10,13 @@ import org.bukkit.plugin.java.JavaPlugin;
  * @param settings      rules of the run
  * @param lightning     whether a harmless lightning bolt strikes where a player dies
  * @param sound         whether everyone hears thunder when a player dies
- * @param title         text shown to everyone when a player dies, blank for none
- * @param resetSubtitle text shown under the title if that death ended the run, blank for none
+ * @param title         text shown to everyone when a player dies, {@value #AUTOMATIC}, or blank for none
+ * @param resetSubtitle text shown under the title if that death ended the run, {@value #AUTOMATIC}, or blank for none
  */
 public record PluginConfig(Settings settings, boolean lightning, boolean sound, String title, String resetSubtitle) {
+
+    /** Shows a text in the language of each player. */
+    static final String AUTOMATIC = "auto";
 
     private static final int TICKS_PER_SECOND = 20;
 

@@ -29,9 +29,11 @@ death-effects:
   # Play thunder to every player, wherever they are.
   sound: true
   # Big text in the middle of the screen, and the smaller one below it, which only appears if the death ended the run.
+  # `auto` shows it in the language of each player (English, Spanish or Arabic). You can also write your own text:
+  #   title: "<red>{player} is gone!</red>"
   # Colors and styles: https://docs.papermc.io/adventure/minimessage/format/
   # Leave them empty ("") to hide them.
-  title: "<red>{player} ha muerto</red>"
-  subtitle: "<gray>Generando un mundo nuevo...</gray>"
+  title: auto
+  subtitle: auto
   # Seconds between the death that ends the run and the reset.
   reset-delay-seconds: 5

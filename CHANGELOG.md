@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1] - 2026-12-31
+
+### Changed
+
+- The title and subtitle shown when a player dies are now in the language of each player by default.
+  To use this with an existing configuration file, set both `title` and `subtitle` to `auto`
+
 ## [2.0.0] - 2026-12-31
 
 ### Added
@@ -125,6 +132,7 @@
 - Support for Paper 1.19.3+
 - English translation
 
+[2.0.1]: https://github.com/edux2/Fahare_Extend/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/edux2/Fahare_Extend/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/qixils/fahare/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/qixils/fahare/compare/v1.3.0...v1.3.1
