@@ -1,53 +1,96 @@
-# Fahare
+# Fahare Extend
 
-Fahare (short for **Fa**st **Ha**rdcore **Re**set) is a Minecraft: Java Edition multiplayer server plugin that
-automatically resets your hardcore world when a player dies, without restarting the server. Everybody gets a brand-new
-Overworld, Nether and End, all of them generated from the same random seed.
+**Español** · [English](README.en.md)
 
-This is an extended fork of [qixils/Fahare](https://github.com/qixils/Fahare).
+[![Build](https://github.com/edux2/Fahare_Extend/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/edux2/Fahare_Extend/actions/workflows/build.yml)
 
-## Compatibility
+Plugin para servidores Paper de Minecraft: Java Edition. Cuando alguien muere en hardcore, la partida se acaba para
+todos y empieza otra en un mundo nuevo, **sin reiniciar el servidor**.
 
-A single jar works on Paper 1.21.11 and 26.1 to 26.4.1. Players do not need to install anything.
+Es una ampliación de [Fahare](https://github.com/qixils/Fahare) (**Fa**st **Ha**rdcore **Re**set), de qixils.
 
-By default, the plugin is configured to a fairly normal hardcore experience,
-though note that for the full experience you should change `difficulty` in your `server.properties` to `hard`.
-This will trigger the plugin to enable hardcore hearts and grants a proper hardcore experience.
-On 1.21.11, players see them from the second time they join.
+## Qué hace
 
-Leave `level-seed` empty in `server.properties` to get a different world each time.
+1. Un jugador muere: cae un rayo que no hace daño, suena un trueno para todos y aparece «Nombre ha muerto».
+2. A los 5 segundos se generan un Overworld, un Nether y un End nuevos, los tres con la misma semilla aleatoria.
+3. Todos vuelven a empezar de cero: sin inventario, cofre de ender, experiencia ni logros.
 
-## Configuration
+También guarda copias de los mundos anteriores, permite jugar con varias vidas y recuerda el estado de la partida si se
+apaga el servidor.
 
-| Setting                             | Default                    | Description                                                                                                                                                    |
-|-------------------------------------|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `backup`                            | `true`                     | Whether to keep the old worlds in the `fahare-backups` folder.<br>When disabled, worlds will be permanently deleted upon reset.                                |
-| `max-backups`                       | `5`                        | How many backups to keep. The oldest ones are deleted after each reset. `0` keeps them all, which is also what happens if the setting is missing.              |
-| `auto-reset`                        | `true`                     | Whether resets should happen automatically upon the death of all players.<br>When disabled, you may instead run `/fahare reset` to manually reset the world.   |
-| `any-death`                         | `true`                     | Whether to trigger a reset upon *any* death.<br>When disabled, automatic resets will trigger only when all online players are dead.                            |
-| `lives`                             | `1`                        | How many lives a player should have before they are considered dead.                                                                                           |
-| `abandoned-run-seconds`             | `60`                       | If the last survivor leaves and only dead players remain online, how long to wait for them before resetting. `-1` waits forever.                               |
-| `death-effects.lightning`           | `true`                     | Whether a lightning bolt strikes where a player dies. It is only visual.                                                                                       |
-| `death-effects.sound`               | `true`                     | Whether every player hears thunder.                                                                                                                            |
-| `death-effects.title`               | `{player} ha muerto`       | Text shown to every player, in [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/) format.                                                    |
-| `death-effects.subtitle`            | `Generando un mundo nuevo...` | Text shown under the title if the death ended the run.                                                                                                      |
-| `death-effects.reset-delay-seconds` | `5`                        | Seconds between the death that ends the run and the reset.                                                                                                     |
+## Compatibilidad
 
-The server pauses for a few seconds while it generates the new worlds.
+| Paper             | Estado                                        |
+|-------------------|-----------------------------------------------|
+| 26.4.1            | Probado (Paper aún publica esta versión como beta) |
+| 26.3, 26.2, 26.1.2 | Probado                                      |
+| 1.21.11           | Probado                                       |
+| 1.21.10 o anterior | No compatible                                |
 
-## Commands
+El mismo `.jar` sirve para todas. Los jugadores no tienen que instalar nada. No funciona en Fabric, Forge ni NeoForge.
 
-| Command         | Permission     | Description               |
-|-----------------|----------------|---------------------------|
-| `/fahare reset` | `fahare.reset` | Manually reset the world. |
+## Instalación
 
-## Development
+> [!WARNING]
+> Úsalo en un servidor nuevo. La partida se juega en un Overworld propio del plugin, así que el que ya tuvieras deja de
+> usarse, y el Nether y el End del servidor se sustituyen en el primer reinicio de la partida.
 
-- `core` holds the rules of the game: lives, when a run ends, the steps of a reset, seeds, backups and saved state.
-  It does not depend on Minecraft. What it needs from a server is described by the interfaces in `core.port`.
-- `paper` implements those interfaces with the Paper API and nothing else, so there is no version-specific code.
+1. Descarga el `.jar`: entra en [Actions](https://github.com/edux2/Fahare_Extend/actions/workflows/build.yml?query=branch%3Amain),
+   abre la ejecución más reciente y baja **Fahare** en el apartado *Artifacts*. Hace falta haber iniciado sesión en
+   GitHub, y el `.jar` viene dentro de un `.zip`.
+2. Cópialo en la carpeta `plugins` del servidor. Si tenías el Fahare original, bórralo.
+3. En `server.properties`, pon `difficulty=hard` para tener corazones de hardcore y deja `level-seed` vacío para que cada
+   mundo sea distinto.
+4. Arranca el servidor.
 
-Supporting another platform, such as Fabric, means adding a module next to `paper`.
+**Aternos** solo instala plugins de su propia biblioteca, así que no admite este `.jar`.
 
-`./gradlew build` runs the tests, checks that the plugin compiles against every version in `gradle.properties` and
-leaves the jar in `paper/build/libs`. To support a new version of Minecraft, add its API to `paperChecked` first.
+## Configuración
+
+Está en `plugins/Fahare/config.yml`. Los cambios se aplican al reiniciar el servidor.
+
+| Opción                              | Por defecto                   | Para qué sirve                                                                                          |
+|-------------------------------------|-------------------------------|---------------------------------------------------------------------------------------------------------|
+| `backup`                            | `true`                        | Guarda los mundos anteriores en `fahare-backups`. Si se desactiva, se borran para siempre.              |
+| `max-backups`                       | `5`                           | Cuántas copias conservar. Las más antiguas se borran. Con `0`, o si falta la opción, se guardan todas. |
+| `auto-reset`                        | `true`                        | Reinicia la partida automáticamente. Si se desactiva, solo se reinicia con `/fahare reset`.             |
+| `any-death`                         | `true`                        | Basta con que muera un jugador. Si se desactiva, tienen que morir todos los conectados.                 |
+| `lives`                             | `1`                           | Vidas de cada jugador. Con más de una no se muestran los corazones de hardcore.                         |
+| `abandoned-run-seconds`             | `60`                          | Si el último vivo se desconecta, cuánto esperarlo antes de reiniciar. Con `-1` se espera siempre.       |
+| `death-effects.lightning`           | `true`                        | Rayo en el lugar de la muerte. Es solo visual.                                                          |
+| `death-effects.sound`               | `true`                        | Trueno para todos los jugadores.                                                                        |
+| `death-effects.title`               | `{player} ha muerto`          | Texto grande. Admite colores con [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/).  |
+| `death-effects.subtitle`            | `Generando un mundo nuevo...` | Texto pequeño, solo si esa muerte acaba la partida.                                                     |
+| `death-effects.reset-delay-seconds` | `5`                           | Segundos entre la muerte y el reinicio.                                                                 |
+
+## Comandos
+
+| Comando         | Permiso                               | Qué hace                         |
+|-----------------|---------------------------------------|----------------------------------|
+| `/fahare reset` | `fahare.reset` (operadores por defecto) | Empieza una partida nueva ahora. |
+
+## Limitaciones conocidas
+
+- El servidor se congela unos segundos mientras genera los mundos. Cuanto más lento sea, más tarda.
+- En la 1.21.11, los corazones de hardcore no aparecen la primera vez que entra un jugador, pero sí las siguientes.
+
+## Desarrollo
+
+- **`core`**: las reglas del juego (vidas, fin de la partida, pasos del reinicio, semillas, copias y estado guardado). No
+  depende de Minecraft. Lo que necesita de un servidor está descrito en las interfaces de `core.port`.
+- **`paper`**: implementa esas interfaces usando solo la API pública de Paper, sin código específico de cada versión.
+
+Para llevarlo a otra plataforma, como Fabric, habría que añadir un módulo junto a `paper`.
+
+```sh
+./gradlew build            # tests, comprobación con todas las versiones y .jar en paper/build/libs
+./gradlew :paper:runServer # servidor de pruebas
+```
+
+Para añadir una versión de Minecraft, incluye primero su API en `paperChecked`, dentro de `gradle.properties`.
+
+Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia
+
+[MIT](LICENSE). Fahare fue creado por [qixils](https://github.com/qixils).
