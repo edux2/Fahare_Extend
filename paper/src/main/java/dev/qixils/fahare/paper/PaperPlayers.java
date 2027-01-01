@@ -99,30 +99,32 @@ public final class PaperPlayers implements RunPlayers {
 
     /**
      * Makes a player part of the current run. If the last one they were in is over, they lose the progress they made
-     * in it, which is saved in its backup.
+     * in it, which is saved in its backup. They keep it if it cannot be saved.
      *
      * @param inLastRun whether they are still in the worlds of that last run. When they missed a reset while offline,
      *                  the server has already put them somewhere in the new ones
-     * @return whether they start from scratch and have to be moved
+     * @return whether they are new to the current run, so they have to be moved
      */
     public boolean joinRun(Player player, boolean inLastRun) {
         RunState current = run.get();
         int last = player.getPersistentDataContainer().getOrDefault(lastRunKey, PersistentDataType.INTEGER, 0);
         if (last >= current.runId()) return false;
         boolean over = !current.includes(last);
-        if (over) {
-            try {
-                Optional<Path> slot = archive.slot(last, player.getUniqueId());
-                if (slot.isPresent()) PlayerSnapshot.of(player, inLastRun).save(slot.get());
-            } catch (IOException | RuntimeException e) {
-                logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
-                player.getPersistentDataContainer().set(lastRunKey, PersistentDataType.INTEGER, current.runId());
-                return false;
-            }
-            wipe(player);
-        }
+        if (over && saveProgress(player, last, inLastRun)) wipe(player);
         player.getPersistentDataContainer().set(lastRunKey, PersistentDataType.INTEGER, current.runId());
         return over;
+    }
+
+    /** @return whether the progress is safe, or does not have to be because the run has no backup */
+    private boolean saveProgress(Player player, int runId, boolean inRun) {
+        try {
+            Optional<Path> slot = archive.slot(runId, player.getUniqueId());
+            if (slot.isPresent()) PlayerSnapshot.of(player, inRun).save(slot.get());
+            return true;
+        } catch (IOException | RuntimeException e) {
+            logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
+            return false;
+        }
     }
 
     /**

@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Iterator;
@@ -46,7 +47,14 @@ final class PlayerSnapshot {
 
     void save(Path file) throws IOException {
         Files.createDirectories(file.getParent());
-        Files.writeString(file, data.saveToString());
+        // In two steps: half a file, because the disk is full, would be taken for everything the player had
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.writeString(temporary, data.saveToString());
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     // Players
