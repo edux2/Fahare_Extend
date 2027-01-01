@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class PersistenceTest {
 
@@ -77,7 +78,11 @@ class PersistenceTest {
         Path outside = Files.createDirectories(directory.resolve("outside"));
         Files.writeString(outside.resolve("precious"), "x");
         Path tree = Files.createDirectories(directory.resolve("tree"));
-        Files.createSymbolicLink(tree.resolve("link"), outside);
+        try {
+            Files.createSymbolicLink(tree.resolve("link"), outside);
+        } catch (IOException | UnsupportedOperationException exception) {
+            assumeTrue(false, "This system cannot create symbolic links: " + exception.getMessage());
+        }
         FileTrees.delete(tree);
         assertFalse(Files.exists(tree));
         assertTrue(Files.exists(outside.resolve("precious")));
