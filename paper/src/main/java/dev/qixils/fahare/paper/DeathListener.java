@@ -59,6 +59,7 @@ public final class DeathListener implements Listener {
             effects.play(player.getName(), location, endedRun);
             return;
         }
+        players.markOut(player);
         deathLocations.put(player.getUniqueId(), location);
         scheduler.runLater(1, () -> {
             if (player.isOnline() && player.isDead()) player.spigot().respawn();

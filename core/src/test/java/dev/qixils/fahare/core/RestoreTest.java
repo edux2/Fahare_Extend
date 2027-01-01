@@ -225,4 +225,34 @@ class RestoreTest {
             }
         }
     }
+
+    @Test
+    void theDeadGetTheirThingsBackIfTheirRunGoesOn() throws IOException {
+        write(directory.resolve("backups"), "not a directory");
+        manager.recordDeath(ANA);
+        write(archive.fallen(ANA), "ana");
+        server.tick(20);
+        assertEquals("ana", Files.readString(archive.restored(ANA).orElseThrow()));
+        assertFalse(Files.exists(archive.fallen(ANA)));
+    }
+
+    @Test
+    void halfABackupIsUndone() throws IOException {
+        // Luis still has to collect his things from the last restore
+        reset();
+        write(archive.slot(0, LUIS).orElseThrow(), "luis");
+        manager.requestRestore(newestBackup());
+        server.tick(20);
+        int before = backups.names().size();
+        assertTrue(archive.restored(LUIS).isPresent());
+
+        // His are moved to the new backup first, and then this fails
+        write(archive.fallen(ANA).getParent(), "not a directory");
+        assertTrue(manager.requestReset());
+        server.tick(20);
+
+        assertTrue(server.log.contains("cancelled"));
+        assertEquals(before, backups.names().size());
+        assertEquals("luis", Files.readString(archive.restored(LUIS).orElseThrow()));
+    }
 }

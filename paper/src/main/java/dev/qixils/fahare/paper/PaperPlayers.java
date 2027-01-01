@@ -40,6 +40,7 @@ public final class PaperPlayers implements RunPlayers {
     private final PendingLogins logins;
     private final Supplier<RunState> run;
     private final NamespacedKey lastRunKey;
+    private final NamespacedKey outKey;
     private boolean restoring;
 
     /** @param run the current state of the run */
@@ -52,6 +53,7 @@ public final class PaperPlayers implements RunPlayers {
         this.run = run;
         // Same name as in older versions, so players keep their mark after updating
         this.lastRunKey = new NamespacedKey(plugin, "last_reset_id");
+        this.outKey = new NamespacedKey(plugin, "out");
     }
 
     @Override
@@ -81,10 +83,18 @@ public final class PaperPlayers implements RunPlayers {
         for (Player player : Bukkit.getOnlinePlayers()) release(player);
     }
 
+    @Override
+    public void revive() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (isOut(player)) release(player);
+        }
+    }
+
     public void release(Player player) {
         Location destination = worlds.spawn();
         // Already reported. Limbo is safer than an overworld that will never be reset
         if (destination == null) return;
+        player.getPersistentDataContainer().remove(outKey);
         if (player.isDead()) player.spigot().respawn();
         detach(player);
         player.setGameMode(GameMode.SURVIVAL);
@@ -125,6 +135,15 @@ public final class PaperPlayers implements RunPlayers {
             logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
             return false;
         }
+    }
+
+    /** Marks someone who has died and has no lives left, until they play again. They may leave in the meantime. */
+    public void markOut(Player player) {
+        player.getPersistentDataContainer().set(outKey, PersistentDataType.BOOLEAN, true);
+    }
+
+    public boolean isOut(Player player) {
+        return player.getPersistentDataContainer().has(outKey);
     }
 
     /**

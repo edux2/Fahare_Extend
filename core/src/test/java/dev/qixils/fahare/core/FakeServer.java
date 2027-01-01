@@ -112,6 +112,11 @@ final class FakeServer implements TaskScheduler, RunWorlds, RunPlayers, RunObser
     }
 
     @Override
+    public void revive() {
+        log.add("revive");
+    }
+
+    @Override
     public void resetStarted(int runId, long seed) {
         log.add("started " + runId);
     }
@@ -143,6 +148,11 @@ final class FakeServer implements TaskScheduler, RunWorlds, RunPlayers, RunObser
     @Override
     public void stateNotSaved(Exception cause) {
         log.add("state not saved");
+    }
+
+    @Override
+    public void resetCancelled() {
+        log.add("cancelled");
     }
 
     @Override

@@ -167,12 +167,14 @@ public final class RunManager {
     }
 
     private void reset() {
-        BackupAttempt backup = backUpState();
-        if (!backup.succeeded()) {
-            cancelReset();
+        Optional<String> target;
+        try {
+            target = backUpState();
+        } catch (IOException | SecurityException e) {
+            cancel(e);
             return;
         }
-        Transition transition = new Transition(backup.name(), Optional.empty());
+        Transition transition = new Transition(target, Optional.empty());
         update(state.nextRun(seeds.next(), transition));
         replaceWorlds();
     }
@@ -186,38 +188,51 @@ public final class RunManager {
         } catch (IOException e) {
             observer.backupFailed(e);
         }
-        BackupAttempt currentBackup = backUpState();
-        if (!currentBackup.succeeded()) {
-            phase = Phase.PLAYING;
-            onlinePlayersChanged();
+        Optional<String> target;
+        try {
+            target = backUpState();
+        } catch (IOException | SecurityException e) {
+            cancel(e);
             return;
         }
-        Transition transition = new Transition(currentBackup.name(), Optional.of(name));
+        Transition transition = new Transition(target, Optional.of(name));
         update(saved == null
                 ? state.nextRun(seeds.next(), transition)
                 : saved.resumedAs(state.runId() + 1, settings.lives(), Optional.of(transition)));
         replaceWorlds();
     }
 
-    /** Creates the backup of the current run. The worlds are moved there later, once they are unloaded. */
-    private BackupAttempt backUpState() {
-        Optional<Path> backup = Optional.empty();
+    /**
+     * Creates the backup of the current run. The worlds are moved there later, once they are unloaded.
+     *
+     * @return its name, or empty if backups are disabled
+     * @throws IOException if it could not be created. Nothing is left of it, and the run can go on
+     */
+    private Optional<String> backUpState() throws IOException {
+        Optional<Path> backup = settings.backup() ? Optional.of(backups.create()) : Optional.empty();
         try {
-            if (settings.backup()) {
-                backup = Optional.of(backups.create());
-                new RunStateStore(backup.get()).save(state);
-            }
+            if (backup.isPresent()) new RunStateStore(backup.get()).save(state);
             archive.store(backup);
-            return new BackupAttempt(true, backup.map(path -> path.getFileName().toString()));
         } catch (IOException | SecurityException e) {
-            observer.backupFailed(e);
-            return new BackupAttempt(false, Optional.empty());
+            // There are no worlds in it yet, only players
+            backup.ifPresent(this::releaseBackup);
+            throw e;
         }
+        return backup.map(path -> path.getFileName().toString());
     }
 
-    private void cancelReset() {
+    /** Goes on with the current run, because its worlds would be lost if they were replaced now. */
+    private void cancel(Exception cause) {
+        observer.backupFailed(cause);
+        try {
+            archive.recoverFallen();
+        } catch (IOException e) {
+            observer.backupFailed(e);
+        }
         phase = Phase.PLAYING;
-        if (state.resetPending() && state.transition().isEmpty()) update(state.ready());
+        update(state.revived(settings.lives()).ready());
+        players.revive();
+        observer.resetCancelled();
         onlinePlayersChanged();
     }
 
@@ -301,8 +316,5 @@ public final class RunManager {
         } catch (IOException e) {
             observer.stateNotSaved(e);
         }
-    }
-
-    private record BackupAttempt(boolean succeeded, Optional<String> name) {
     }
 }

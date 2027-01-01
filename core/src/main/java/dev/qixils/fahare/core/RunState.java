@@ -75,18 +75,20 @@ public record RunState(int runId, OptionalLong seed, boolean resetPending, Map<U
         return new RunState(runId + 1, OptionalLong.of(newSeed), true, Map.of(), Set.of(), Optional.of(newTransition));
     }
 
-    /**
-     * This same run, played again under a new number. Eliminated players get one life back, or else the run would be
-     * over before it starts.
-     */
-    public RunState resumedAs(int newRunId, int lives, Optional<Transition> newTransition) {
+    /** Eliminated players get one life back, or else a run that goes on after ending would be over before it starts. */
+    public RunState revived(int lives) {
         Map<UUID, Integer> revived = new HashMap<>();
         deaths.forEach((player, count) -> {
             int remaining = Math.min(count, lives - 1);
             if (remaining > 0) revived.put(player, remaining);
         });
+        return new RunState(runId, seed, resetPending, revived, continues, transition);
+    }
+
+    /** This same run, played again under a new number. */
+    public RunState resumedAs(int newRunId, int lives, Optional<Transition> newTransition) {
         Set<Integer> numbers = new HashSet<>(continues);
         numbers.add(runId);
-        return new RunState(newRunId, seed, true, revived, numbers, newTransition);
+        return new RunState(newRunId, seed, true, revived(lives).deaths(), numbers, newTransition);
     }
 }

@@ -67,6 +67,11 @@ public final class PaperObserver implements RunObserver {
     }
 
     @Override
+    public void resetCancelled() {
+        Bukkit.getServer().sendMessage(translatable("fhr.chat.reset-cancelled", NamedTextColor.RED));
+    }
+
+    @Override
     public void resetFinished() {
         World overworld = worlds.overworld();
         if (overworld == null) return;

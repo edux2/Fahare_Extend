@@ -60,24 +60,28 @@ public final class PlayerArchive {
     /** Moves everything known about the run that has ended to its backup, or deletes it if there is none. */
     void store(Optional<Path> backup) throws IOException {
         for (Path directory : List.of(restored, fallen)) {
-            if (backup.isPresent() && Files.exists(directory)) {
-                Path target = Files.createDirectories(backup.get().resolve(PLAYERS));
-                try (Stream<Path> files = Files.list(directory)) {
-                    for (Path file : files.toList()) {
-                        Files.move(file, target.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
-                    }
-                }
-            }
+            if (backup.isPresent()) moveFiles(directory, backup.get().resolve(PLAYERS));
             FileTrees.delete(directory);
         }
     }
 
     /** Makes the players of a backup available again. */
     void restore(Path backup) throws IOException {
-        Path players = backup.resolve(PLAYERS);
-        if (Files.notExists(players)) return;
-        FileTrees.delete(restored);
-        Files.createDirectories(restored.getParent());
-        FileTrees.move(players, restored);
+        moveFiles(backup.resolve(PLAYERS), restored);
+    }
+
+    /** Makes those who have died available again, because their run goes on after all. */
+    void recoverFallen() throws IOException {
+        moveFiles(fallen, restored);
+    }
+
+    private static void moveFiles(Path source, Path target) throws IOException {
+        if (Files.notExists(source)) return;
+        Files.createDirectories(target);
+        try (Stream<Path> files = Files.list(source)) {
+            for (Path file : files.toList()) {
+                Files.move(file, target.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
     }
 }

@@ -240,6 +240,35 @@ class RunManagerTest {
     }
 
     @Test
+    void whoEndedTheRunPlaysAgainIfItGoesOn() throws IOException {
+        Files.writeString(directory.resolve("backups"), "not a directory");
+        RunManager manager = manager(settings(true, true, 2));
+        manager.recordDeath(ANA);
+        assertEquals(DeathOutcome.ENDED_RUN, manager.recordDeath(ANA));
+        server.tick(DELAY + 20);
+        assertEquals(List.of("backup failed", "revive", "cancelled"), server.log);
+        assertEquals(1, manager.state().deathsOf(ANA));
+        // And the next death counts as usual
+        Files.delete(directory.resolve("backups"));
+        assertEquals(DeathOutcome.ENDED_RUN, manager.recordDeath(ANA));
+        server.tick(DELAY + 20);
+        assertEquals(1, resets());
+    }
+
+    @Test
+    void aResetPendingFromTheLastShutdownCanBeCancelledToo() throws IOException {
+        manager(settings(true, true, 1)).recordDeath(ANA);
+        Files.writeString(directory.resolve("backups"), "not a directory");
+        server = new FakeServer(directory);
+        RunManager restarted = manager(settings(true, true, 1));
+        restarted.resume();
+        server.tick(20);
+        assertEquals(Phase.PLAYING, restarted.phase());
+        assertFalse(restarted.isEliminated(ANA));
+        assertFalse(manager(settings(true, true, 1)).state().resetPending());
+    }
+
+    @Test
     void aWorldThatFailsIsReportedAndRetriedOnTheNextReset() {
         server.broken.add(Dimension.OVERWORLD);
         RunManager manager = manager(settings(true, true, 1));

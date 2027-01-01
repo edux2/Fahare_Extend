@@ -83,6 +83,9 @@ como su fecha más un número, y el comando sugiere las que existen.
   la partida que estabas jugando se borra.
 - Quien no esté conectado recibe sus cosas al entrar.
 
+Si no se puede crear una copia, por ejemplo porque el disco está lleno, los mundos no se reinician y la partida sigue:
+quien hubiera muerto recupera una vida, con sus cosas.
+
 Las copias hechas antes de la versión 2.1.0 solo recuperan los mundos. Una copia puede no servir en otra versión de
 Minecraft.
 

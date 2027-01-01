@@ -22,4 +22,10 @@ public interface RunPlayers {
      * {@link PlayerArchive} get it back.
      */
     void release();
+
+    /**
+     * Brings back to the game those online who were out of the run and no longer are, as {@link #release()} does.
+     * Nobody else is touched.
+     */
+    void revive();
 }

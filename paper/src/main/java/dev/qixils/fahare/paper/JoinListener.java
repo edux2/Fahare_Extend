@@ -35,8 +35,8 @@ public final class JoinListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
-        boolean startsFromScratch = players.joinRun(player, false);
-        if (startsFromScratch) {
+        boolean isNew = players.joinRun(player, false);
+        if (isNew) {
             // The server is about to put them back on the vehicle they were riding in the previous run
             forbiddenToMount.add(id);
             scheduler.runLater(1, () -> forbiddenToMount.remove(id));
@@ -46,10 +46,15 @@ public final class JoinListener implements Listener {
         boolean inLimbo = worlds.isLimbo(player.getWorld());
         if (manager.phase() == Phase.REGENERATING || (manager.phase() == Phase.ENDING && inLimbo)) {
             players.park(player);
-        } else if (startsFromScratch || inLimbo) {
+        } else if (isNew || inLimbo || wasRevived(player)) {
             players.release(player);
         }
         scheduler.runLater(1, manager::onlinePlayersChanged);
+    }
+
+    /** Whether the run went on without them, after they had died and left. */
+    private boolean wasRevived(Player player) {
+        return manager.phase() == Phase.PLAYING && players.isOut(player) && !manager.isEliminated(player.getUniqueId());
     }
 
     @EventHandler

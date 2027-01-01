@@ -22,6 +22,9 @@ public interface RunObserver {
 
     void stateNotSaved(Exception cause);
 
+    /** The run goes on because it could not be backed up. Those who had died are already playing again. */
+    void resetCancelled();
+
     /** Players are already in the new world when this is called. */
     void resetFinished();
 }

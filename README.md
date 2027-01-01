@@ -84,6 +84,9 @@ date and a number, and the command suggests the ones that exist.
   were playing is deleted.
 - Players who are offline get their things when they join.
 
+If a backup cannot be created, for example because the disk is full, the worlds are not reset and the run goes on: whoever
+had died gets one life back, with their things.
+
 Backups made before version 2.1.0 only bring the worlds back. A backup may not work on another version of Minecraft.
 
 ## Known limitations
