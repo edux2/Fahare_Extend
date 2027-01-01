@@ -224,6 +224,22 @@ class RunManagerTest {
     }
 
     @Test
+    void aResetIsCancelledIfItsBackupCannotBeCreated() throws IOException {
+        Files.writeString(directory.resolve("backups"), "not a directory");
+        RunManager manager = manager(settings(true, true, 1));
+
+        assertTrue(manager.requestReset());
+        server.tick(20);
+
+        assertEquals(Phase.PLAYING, manager.phase());
+        assertEquals(0, manager.state().runId());
+        assertFalse(manager.state().resetPending());
+        assertTrue(server.log.contains("backup failed"));
+        assertTrue(server.log.stream().noneMatch(line -> line.startsWith("unload") || line.startsWith("delete")));
+        assertEquals(List.of(1L, 1L, 1L), List.copyOf(server.loaded.values()));
+    }
+
+    @Test
     void aWorldThatFailsIsReportedAndRetriedOnTheNextReset() {
         server.broken.add(Dimension.OVERWORLD);
         RunManager manager = manager(settings(true, true, 1));
