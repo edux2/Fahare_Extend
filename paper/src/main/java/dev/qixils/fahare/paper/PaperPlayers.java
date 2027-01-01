@@ -116,6 +116,8 @@ public final class PaperPlayers implements RunPlayers {
                 if (slot.isPresent()) PlayerSnapshot.of(player, inLastRun).save(slot.get());
             } catch (IOException | RuntimeException e) {
                 logger.error(translatable("fhr.log.error.save-player", text(player.getName())), e);
+                player.getPersistentDataContainer().set(lastRunKey, PersistentDataType.INTEGER, current.runId());
+                return false;
             }
             wipe(player);
         }
