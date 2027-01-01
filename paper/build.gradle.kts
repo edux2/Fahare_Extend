@@ -49,6 +49,9 @@ paperChecked.split(',').forEach { api ->
         source = sourceSets.main.get().java
         this.classpath = classpath
         destinationDirectory = layout.buildDirectory.dir("api-check/$name")
+        javaCompiler = javaToolchains.compilerFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
         options.release = 25
         // Being told about deprecations early is useful, but it is not a failure
         options.compilerArgs.clear()
