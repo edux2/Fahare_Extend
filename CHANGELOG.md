@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.1] - 2027-01-01
+
+### Fixed
+
+- The worlds were deleted if their backup could not be created, for example because the disk was full.
+  Now they are not reset and the run goes on: whoever had died gets one life back, with their things
+- Players lost their progress if it could not be saved in the backup. Now they keep it
+- Players who had been eliminated and were offline when their run was restored came back as spectators
+
+### Development
+
+- The checks against newer versions of Paper always use JDK 25
+- The tests pass on Windows without permission to create symbolic links
+
 ## [2.1.0] - 2026-12-31
 
 ### Added
@@ -151,6 +165,7 @@
 - Support for Paper 1.19.3+
 - English translation
 
+[2.1.1]: https://github.com/edux2/Fahare_Extend/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/edux2/Fahare_Extend/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/edux2/Fahare_Extend/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/edux2/Fahare_Extend/compare/v1.4.0...v2.0.0
